@@ -1,0 +1,51 @@
+@model france.Models.Recipes
+
+@{
+    ViewData["Title"] = "Добавление рецепта";
+}
+
+<h1 class="page-title text-on-dark">Добавление нового рецепта</h1>
+<p class="text-on-dark mb-4">Заполните форму, чтобы добавить в меню новое блюдо французской кухни.</p>
+<div class="row">
+    <div class="col-md-4 recipes-form">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="RecipeName" class="control-label">Название блюда</label>
+                <input asp-for="RecipeName" class="form-control" />
+                <span asp-validation-for="RecipeName" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="control-label">Описание</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="CategoryId" class="control-label">Категория</label>
+                <select asp-for="CategoryId" class ="form-control" asp-items="ViewBag.CategoryId"></select>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="AuthorId" class="control-label">Автор (шеф)</label>
+                <select asp-for="AuthorId" class ="form-control" asp-items="ViewBag.AuthorId"></select>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="CookingTime" class="control-label">Время приготовления (мин.)</label>
+                <input asp-for="CookingTime" class="form-control" type="number" min="1" step="1" />
+                <span asp-validation-for="CookingTime" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-4">
+                <label class="control-label">Изображение блюда (файл)</label>
+                <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                <small class="form-text text-muted">Файл будет сохранён в папке /images/recipes/.</small>
+            </div>
+            <div class="form-group d-flex gap-2">
+                <input type="submit" value="Сохранить рецепт" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

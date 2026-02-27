@@ -1,0 +1,152 @@
+@model IEnumerable<france.Models.Recipes>
+
+@{
+    ViewData["Title"] = "Рецепты";
+    var currentSort = ViewData["CurrentSort"] as string;
+    var currentFilter = ViewData["CurrentFilter"] as string;
+    var currentCategory = ViewData["CurrentCategory"] as int?;
+}
+
+<div class="recipes-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-title">Рецепты французской кухни</h1>
+        <p class="text-muted mb-0 recipes-subtitle">Подборка аутентичных блюд из уютного парижского бистро.</p>
+    </div>
+    @if (User.IsInRole("Admin") || User.IsInRole("admin") || User.IsInRole("root"))
+    {
+        <a asp-action="Create" class="btn btn-accent">
+            Добавить новый рецепт
+        </a>
+    }
+</div>
+
+<div class="card shadow-sm mb-4 filter-card">
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-0">
+            <div class="col-md-5">
+                <label for="searchString" class="form-label">Поиск по рецептам</label>
+                <input type="text"
+                       id="searchString"
+                       name="searchString"
+                       value="@currentFilter"
+                       class="form-control"
+                       placeholder="Введите название или часть описания"
+                       maxlength="50" />
+                <span class="text-danger small d-block mt-1">@ViewData["SearchError"]</span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Категория</label>
+                <select name="categoryId" class="form-select" asp-items="@(ViewData["CategoryId"] as SelectList)">
+                    <option value="">Все категории</option>
+                </select>
+            </div>
+            <div class="col-md-3 align-self-end text-md-end">
+                <button type="submit" class="btn btn-primary me-2">Применить</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Сбросить</a>
+            </div>
+        </form>
+        <hr class="my-3" />
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <span class="text-muted small me-2">Сортировка:</span>
+            </div>
+            <div class="col-auto">
+                @{
+                    var nameSortNext = string.IsNullOrEmpty(currentSort) ? "name_desc" : "";
+                    var nameAsc = string.IsNullOrEmpty(currentSort);
+                    var nameDesc = currentSort == "name_desc";
+                }
+                <a asp-action="Index"
+                   asp-route-sortOrder="@nameSortNext"
+                   asp-route-searchString="@currentFilter"
+                   asp-route-categoryId="@currentCategory"
+                   class="sort-link d-inline-flex align-items-center gap-1">
+                    По названию
+                    <span class="sort-indicator" aria-hidden="true">
+                        @if (nameAsc) { <span title="А–Я">↑</span> }
+                        else if (nameDesc) { <span title="Я–А">↓</span> }
+                        else { <span title="по умолчанию">−</span> }
+                    </span>
+                </a>
+            </div>
+            <div class="col-auto">
+                @{
+                    var timeSortNext = currentSort == "time" ? "time_desc" : "time";
+                    var timeAsc = currentSort == "time";
+                    var timeDesc = currentSort == "time_desc";
+                }
+                <a asp-action="Index"
+                   asp-route-sortOrder="@timeSortNext"
+                   asp-route-searchString="@currentFilter"
+                   asp-route-categoryId="@currentCategory"
+                   class="sort-link d-inline-flex align-items-center gap-1 ms-3">
+                    По времени
+                    <span class="sort-indicator" aria-hidden="true">
+                        @if (timeAsc) { <span title="сначала быстрые">↑</span> }
+                        else if (timeDesc) { <span title="сначала долгие">↓</span> }
+                        else { <span title="не активно">−</span> }
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+@foreach (var item in Model)
+{
+    <div class="col">
+        <div class="card recipe-card h-100">
+            <div class="recipe-card-image-wrapper">
+                @if (!string.IsNullOrWhiteSpace(item.Image))
+                {
+                    <img src="@item.Image" class="card-img-top recipe-card-image" alt="@item.RecipeName" />
+                }
+                else
+                {
+                    <div class="recipe-card-placeholder">
+                        <span>Изображение блюда</span>
+                    </div>
+                }
+                <div class="recipe-card-badge">
+                    @item.Category?.CategoryName
+                </div>
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title recipe-card-title">@item.RecipeName</h5>
+                <p class="card-text recipe-card-description">
+                    @(string.IsNullOrWhiteSpace(item.Description)
+                        ? "Описание будет добавлено позже."
+                        : (item.Description!.Length > 140
+                            ? item.Description.Substring(0, 140) + "..."
+                            : item.Description))
+                </p>
+                <div class="mt-auto">
+                    <div class="d-flex justify-content-between align-items-center mb-3 small text-muted">
+                        <span>
+                            Шеф:&nbsp;@item.Author?.AuthorName
+                        </span>
+                        <span class="recipe-time">
+                            ⏱ @item.CookingTime мин.
+                        </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Details" asp-route-id="@item.RecipeId" class="btn btn-outline-primary btn-sm">
+                            Подробнее
+                        </a>
+                        @if (User.IsInRole("Admin") || User.IsInRole("admin") || User.IsInRole("root"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.RecipeId" class="btn btn-outline-secondary btn-sm">
+                                Редактировать
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.RecipeId" class="btn btn-outline-danger btn-sm">
+                                Удалить
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+</div>

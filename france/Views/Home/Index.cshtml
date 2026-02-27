@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Французская кулинария";
+}
+
+<div class="text-center hero-overlay">
+    <h1 class="display-4 hero-title">Французская кулинария</h1>
+    <p class="lead hero-subtitle">Добро пожаловать в каталог рецептов французской кухни.</p>
+
+    @if (User.Identity?.IsAuthenticated ?? false)
+    {
+        <p class="mt-4">
+            <a class="btn btn-primary btn-lg" asp-controller="Recipes" asp-action="Index">
+                Перейти к рецептам
+            </a>
+        </p>
+    }
+    else
+    {
+        <p class="mt-4">
+            <a class="btn btn-primary btn-lg me-2" asp-controller="Account" asp-action="Login">
+                Войти
+            </a>
+            <a class="btn btn-outline-secondary btn-lg" asp-controller="Account" asp-action="Register">
+                Зарегистрироваться
+            </a>
+        </p>
+    }
+</div>

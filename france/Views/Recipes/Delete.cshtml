@@ -1,0 +1,51 @@
+@model france.Models.Recipes
+
+@{
+    ViewData["Title"] = "Удаление рецепта";
+}
+
+<h1 class="page-title">Удаление рецепта</h1>
+
+<h3 class="mb-3">Вы уверены, что хотите удалить это блюдо?</h3>
+<div>
+    <h4 class="mb-3">@Model.RecipeName</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            Описание
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Description)
+        </dd>
+        <dt class = "col-sm-2">
+            Категория
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Category.CategoryName)
+        </dd>
+        <dt class = "col-sm-2">
+            Автор
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Author.AuthorName)
+        </dd>
+        <dt class = "col-sm-2">
+            Время приготовления
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.CookingTime) мин.
+        </dd>
+        <dt class = "col-sm-2">
+            Изображение
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Image)
+        </dd>
+    </dl>
+    
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="RecipeId" />
+        <input type="submit" value="Удалить" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-outline-secondary ms-2">Отмена</a>
+    </form>
+</div>
